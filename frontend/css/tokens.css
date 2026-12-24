@@ -1,0 +1,76 @@
+/* BloodBridge Design Tokens — "The Bridge" Theme */
+:root {
+  --bg: #fff9f4;
+  --surface: #ffffff;
+  --surface-soft: #fdf2eb;
+  --text: #16243b;
+  --text-muted: #4b5c76;
+  --border: #e7d8ce;
+
+  /* Brand & Role Identities */
+  --crimson: #a61c3c;
+  --crimson-dark: #7d132c;
+  --crimson-soft: #fcebf0;
+  --teal: #1f7a72;
+  --teal-soft: #e6f5f3;
+  --royal: #24519a;
+  --royal-soft: #e9f0fb;
+  --slate: #16243b;
+  --slate-soft: #eef2f7;
+
+  /* Status & Alerts */
+  --sos: #c81e1e;
+  --sos-glow: rgba(200, 30, 30, 0.25);
+  --warn: #d97706;
+  --warn-soft: #fef3c7;
+  --ok: #15803d;
+  --ok-soft: #dcfce7;
+
+  /* Blood-group distinct color coding */
+  --bg-op: #d62828;
+  --bg-on: #9b111e;
+  --bg-ap: #e85d04;
+  --bg-an: #b54500;
+  --bg-bp: #24519a;
+  --bg-bn: #1a3a70;
+  --bg-abp: #6d28d9;
+  --bg-abn: #4c1d95;
+
+  /* Spacing, radii & typography */
+  --font-sans: "Outfit", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Kannada", system-ui, -apple-system, sans-serif;
+  --fs-base: 17px;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 10px 28px rgba(22, 36, 59, 0.08);
+  --shadow-sm: 0 4px 12px rgba(22, 36, 59, 0.06);
+  --tap-min: 52px;
+}
+
+/* High Contrast Mode */
+html.high-contrast {
+  --bg: #000000;
+  --surface: #0b0b0b;
+  --surface-soft: #161616;
+  --text: #ffffff;
+  --text-muted: #ffe57f;
+  --border: #ffd600;
+  --crimson: #ff3b5c;
+  --crimson-dark: #ff1e42;
+  --crimson-soft: #2a0a12;
+  --teal: #2dd4bf;
+  --teal-soft: #062a26;
+  --royal: #60a5fa;
+  --royal-soft: #0a1f3d;
+  --slate: #ffd600;
+  --slate-soft: #1f1f1f;
+  --warn-soft: #3a2600;
+  --ok-soft: #052e16;
+  --shadow: none;
+  --shadow-sm: none;
+}
+
+/* Large Text Mode */
+html.large-text {
+  --fs-base: 21px;
+  --tap-min: 60px;
+}

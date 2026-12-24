@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recipient Portal — BloodBridge</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/a11y.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/index.html"><img src="/assets/icons/icon.svg" alt=""><span>BloodBridge · 🤲 Recipient</span></a>
+      <div class="topbar-actions">
+        <span class="live-pill offline" data-live-pill><span class="dot"></span><span data-live-text>Live</span></span>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-logout" data-i18n="sign_out">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="margin-top:16px;">
+    <div id="rec-alert"></div>
+
+    <section class="card" style="border-color:var(--teal);">
+      <h1 style="margin:0 0 10px;color:var(--teal);">🩸 <span data-i18n="create_request">Request Blood</span></h1>
+      <form id="req-form">
+        <label class="field-label" data-i18n="blood_group_prompt">Tap blood group needed</label>
+        <div class="blood-group-grid" id="req-bg-grid" style="margin-bottom:14px;">
+          <button type="button" class="bg-btn" data-bg="O+">O+<small>●</small></button>
+          <button type="button" class="bg-btn" data-bg="O-">O-<small>◆</small></button>
+          <button type="button" class="bg-btn" data-bg="A+">A+<small>▲</small></button>
+          <button type="button" class="bg-btn" data-bg="A-">A-<small>▼</small></button>
+          <button type="button" class="bg-btn" data-bg="B+">B+<small>■</small></button>
+          <button type="button" class="bg-btn" data-bg="B-">B-<small>□</small></button>
+          <button type="button" class="bg-btn" data-bg="AB+">AB+<small>★</small></button>
+          <button type="button" class="bg-btn" data-bg="AB-">AB-<small>☆</small></button>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="req-comp" data-i18n="component_prompt">Component</label>
+            <select id="req-comp">
+              <option value="whole_blood">Whole Blood</option>
+              <option value="prbc">Packed Red Cells (PRBC)</option>
+              <option value="platelets">Platelets</option>
+              <option value="plasma">Plasma (FFP)</option>
+              <option value="cryo">Cryoprecipitate</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="req-urgency">Urgency</label>
+            <select id="req-urgency">
+              <option value="sos">SOS Emergency</option>
+              <option value="urgent">Urgent</option>
+              <option value="normal">Normal</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="req-hospital" data-i18n="hospital_prompt">Hospital name</label>
+            <input type="text" id="req-hospital" required placeholder="City Care Hospital">
+          </div>
+          <div class="field">
+            <label class="field-label" for="req-units">Units needed</label>
+            <input type="number" id="req-units" min="1" max="10" value="1">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-teal" style="width:100%;">Submit & Find Compatible Donors</button>
+      </form>
+    </section>
+
+    <h2 class="section-title">🌉 <span data-i18n="my_requests">Live Bridge Request Tracker</span></h2>
+    <div id="my-requests-list"></div>
+    <div class="disclaimer-bar" data-i18n="medical_disclaimer"></div>
+  </main>
+
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" defer></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/voice.js"></script>
+  <script src="/js/a11y.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/realtime.js"></script>
+  <script src="/js/chatbot.js"></script>
+  <script src="/js/bridge-tracker.js"></script>
+  <script>
+    (async function () {
+      await BB.i18n.init();
+      await BB.a11y.mountGlobalChrome();
+      const user = await BB.auth.requireRole(["recipient", "admin"]);
+      if (!user) return;
+      document.getElementById("btn-logout").addEventListener("click", BB.auth.signOut);
+
+      let selectedBg = "";
+      const alertBox = document.getElementById("rec-alert");
+      const show = (m, t = "error") => alertBox.innerHTML = `<div class="toast-msg toast-${t}">${m}</div>`;
+
+      document.querySelectorAll("#req-bg-grid .bg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#req-bg-grid .bg-btn").forEach((x) => x.classList.remove("selected"));
+          b.classList.add("selected");
+          selectedBg = b.dataset.bg;
+        });
+      });
+
+      async function loadRequests() {
+        const res = await BB.api.get("/api/requests");
+        const box = document.getElementById("my-requests-list");
+        if (!res.requests.length) {
+          box.innerHTML = `<div class="card" style="color:var(--text-muted);">No blood requests yet. Use the form above when you need blood.</div>`;
+          return;
+        }
+        box.innerHTML = res.requests.map((r) => BB.bridge.render(r)).join("");
+        res.requests.forEach((r) => BB.realtime.subscribeRequest(r.request_id));
+      }
+
+      document.getElementById("req-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!selectedBg) return show("Please tap the blood group needed.");
+        try {
+          const res = await BB.api.post("/api/requests", {
+            blood_group: selectedBg,
+            component: document.getElementById("req-comp").value,
+            urgency: document.getElementById("req-urgency").value,
+            hospital_name: document.getElementById("req-hospital").value.trim(),
+            units_needed: Number(document.getElementById("req-units").value || 1),
+            city: user.city || "Hyderabad"
+          });
+          show(`Request ${res.request.request_id} raised! Compatible donors notified: ${res.matches_notified}.`, "success");
+          loadRequests();
+        } catch (err) { show(err.message); }
+      });
+
+      await loadRequests();
+      BB.realtime.connect();
+      BB.realtime.on("request_updated", loadRequests);
+      BB.realtime.on("request_created", loadRequests);
+    })();
+  </script>
+</body>
+</html>

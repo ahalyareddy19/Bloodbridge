@@ -1,0 +1,18 @@
+{
+  "name": "BloodBridge — Blood Bank & Emergency Network",
+  "short_name": "BloodBridge",
+  "description": "Accessible, multilingual, real-time blood donation and emergency blood bank management system.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#FFF9F4",
+  "theme_color": "#A61C3C",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

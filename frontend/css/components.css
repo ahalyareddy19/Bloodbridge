@@ -1,0 +1,267 @@
+/* Unique BloodBridge components: Bridge Tracker, Filling Blood Bags, Role Cards, Wizard, Blood Group Tiles */
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--crimson-soft) 100%);
+  border: 2px solid var(--border);
+  border-radius: 26px;
+  padding: 24px 20px;
+  margin-top: 16px;
+  text-align: center;
+}
+.hero h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.75rem, 5vw, 2.55rem);
+  font-weight: 900;
+  color: var(--crimson);
+}
+.hero p { margin: 0 0 18px; color: var(--text-muted); font-size: 1.05rem; }
+.hero-cta-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* First-screen Language Picker */
+.lang-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.lang-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 78px;
+  padding: 12px 10px;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s;
+}
+.lang-btn .native { font-size: 1.25rem; }
+.lang-btn .eng { font-size: 0.78rem; color: var(--text-muted); }
+.lang-btn.active, .lang-btn:hover {
+  border-color: var(--crimson);
+  background: var(--crimson-soft);
+  transform: translateY(-2px);
+}
+
+/* Role Entry Cards */
+.role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-decoration: none;
+  border-radius: var(--radius);
+  padding: 20px;
+  background: var(--surface);
+  border: 3px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.14s, border-color 0.14s;
+}
+.role-card:hover { transform: translateY(-3px); }
+.role-card .role-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 1.8rem;
+  color: #fff;
+}
+.role-card.donor { border-color: var(--crimson); }
+.role-card.donor .role-icon { background: var(--crimson); }
+.role-card.recipient { border-color: var(--teal); }
+.role-card.recipient .role-icon { background: var(--teal); }
+.role-card.hospital { border-color: var(--royal); }
+.role-card.hospital .role-icon { background: var(--royal); }
+.role-card h3 { margin: 0; font-size: 1.22rem; }
+.role-card p { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
+
+/* Color-coded Blood Group Buttons (with shape cues for colorblind users) */
+.blood-group-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .blood-group-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.bg-btn {
+  min-height: 68px;
+  border-radius: var(--radius-sm);
+  border: 3px solid transparent;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: transform 0.12s;
+}
+.bg-btn small { font-size: 0.7rem; font-weight: 700; opacity: 0.9; }
+.bg-btn[data-bg="O+"] { background: var(--bg-op); }
+.bg-btn[data-bg="O-"] { background: var(--bg-on); }
+.bg-btn[data-bg="A+"] { background: var(--bg-ap); }
+.bg-btn[data-bg="A-"] { background: var(--bg-an); }
+.bg-btn[data-bg="B+"] { background: var(--bg-bp); }
+.bg-btn[data-bg="B-"] { background: var(--bg-bn); }
+.bg-btn[data-bg="AB+"] { background: var(--bg-abp); }
+.bg-btn[data-bg="AB-"] { background: var(--bg-abn); }
+.bg-btn.selected {
+  border-color: var(--text);
+  box-shadow: 0 0 0 4px #ffd600;
+  transform: scale(1.04);
+}
+
+/* One-question-per-screen Wizard */
+.wizard-progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.wizard-progress span {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--border);
+  transition: background 0.2s;
+}
+.wizard-progress span.done { background: var(--ok); }
+.wizard-progress span.active { background: var(--role-accent, var(--crimson)); }
+.wizard-step { display: none; }
+.wizard-step.active { display: block; animation: fadeUp 0.2s ease; }
+.wizard-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Live Bridge Request Tracker */
+.bridge-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.bridge-svg-wrap { width: 100%; overflow: visible; }
+.bridge-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  text-align: center;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.bridge-steps .step-lbl { color: var(--text-muted); }
+.bridge-steps .step-lbl.active { color: var(--crimson); }
+.bridge-steps .step-lbl.done { color: var(--ok); }
+
+/* Filling Blood-Bag Grid */
+.bags-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 12px;
+}
+.bag-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 8px;
+  text-align: center;
+  position: relative;
+  transition: transform 0.14s;
+}
+.bag-card.low-stock { border-color: var(--sos); background: #fff5f5; }
+.bag-card.near-expiry { box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.35); }
+.bag-card.highlight { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(31,122,114,0.28); transform: translateY(-2px); }
+.bag-card .bag-group { font-size: 1.2rem; font-weight: 900; margin-top: 4px; }
+.bag-card .bag-units { font-size: 0.85rem; color: var(--text-muted); font-weight: 700; }
+.bag-wave { transition: y 0.6s ease, height 0.6s ease; }
+.bag-badges { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; align-items: center; }
+
+/* Auth Tabs */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  background: var(--surface-soft);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+}
+.tab-btn {
+  flex: 1;
+  min-height: 46px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.tab-btn.active { background: var(--surface); box-shadow: var(--shadow-sm); color: var(--crimson); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Donor Digital QR Card */
+.qr-card {
+  background: linear-gradient(135deg, #a61c3c 0%, #6f1027 100%);
+  color: #fff;
+  border-radius: 22px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  align-items: center;
+}
+@media (max-width: 560px) {
+  .qr-card { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+}
+.qr-frame {
+  background: #fff;
+  padding: 8px;
+  border-radius: 14px;
+  display: inline-block;
+}
+.qr-frame svg { display: block; max-width: 150px; height: auto; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.data-table th, .data-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+.data-table th { background: var(--surface-soft); font-weight: 800; }
+
+/* KPI strip */
+.kpi-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.kpi-card .val { font-size: 1.9rem; font-weight: 900; color: var(--crimson); line-height: 1.1; }
+.kpi-card .lbl { font-size: 0.84rem; color: var(--text-muted); font-weight: 700; margin-top: 4px; }

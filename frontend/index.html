@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BloodBridge — Connecting Donors & Patients</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#A61C3C">
+  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/a11y.css">
+</head>
+<body data-speak-key="landing_read">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/index.html">
+        <img src="/assets/icons/icon.svg" alt="BloodBridge">
+        <span data-i18n="app_name">BloodBridge</span>
+      </a>
+      <div class="topbar-actions">
+        <span class="live-pill offline" data-live-pill><span class="dot"></span><span data-live-text data-i18n="live_reconnecting">Live</span></span>
+        <button type="button" class="btn btn-sm btn-outline" data-toggle-hc>◐ <span data-i18n="high_contrast">Contrast</span></button>
+        <button type="button" class="btn btn-sm btn-outline" data-toggle-lt>A+ <span data-i18n="large_text">Big Text</span></button>
+        <a class="btn btn-sm btn-slate" href="/pages/sign-in.html" data-i18n="sign_in">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- First-screen Language Picker with Audio Preview -->
+    <section class="card" style="margin-top:16px;" aria-labelledby="lang-title">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h2 id="lang-title" style="margin:0;font-size:1.2rem;">🌐 <span data-i18n="choose_language">Choose your language</span></h2>
+        <span style="font-size:0.86rem;color:var(--text-muted);" data-i18n="tap_to_hear">Tap speaker to hear instructions</span>
+      </div>
+      <div class="lang-grid" id="lang-picker"></div>
+    </section>
+
+    <!-- Unique Bridge Hero -->
+    <section class="hero">
+      <svg viewBox="0 0 560 92" width="100%" style="max-width:520px;margin:0 auto 6px;display:block;" aria-hidden="true">
+        <path d="M24 76 Q280 -12 536 76" fill="none" stroke="#a61c3c" stroke-width="10" stroke-linecap="round"/>
+        <line x1="24" y1="76" x2="536" y2="76" stroke="#16243b" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="80" cy="76" r="14" fill="#a61c3c" stroke="#fff" stroke-width="4"/>
+        <circle cx="280" cy="34" r="18" fill="#c81e1e" stroke="#fff" stroke-width="4"/>
+        <text x="280" y="40" text-anchor="middle" font-size="16" fill="#fff">🩸</text>
+        <circle cx="480" cy="76" r="14" fill="#1f7a72" stroke="#fff" stroke-width="4"/>
+      </svg>
+      <h1 data-i18n="app_name">BloodBridge</h1>
+      <p data-i18n="tagline">Connecting donors and patients in real time</p>
+      <div class="hero-cta-row">
+        <a class="btn btn-sos" href="/pages/guest-search.html#sos">🆘 <span data-i18n="sos_blood">SOS Blood</span></a>
+        <a class="btn btn-teal" id="hero-call-btn" href="tel:+914012345678">📞 <span data-i18n="call_blood_bank">Call Blood Bank</span></a>
+        <a class="btn btn-outline" href="/pages/guest-search.html">🩸 <span data-i18n="guest_search">Check Blood Availability</span></a>
+      </div>
+    </section>
+
+    <!-- Live Filling Blood Bags Preview -->
+    <div class="section-title">
+      <span>🩸 <span data-i18n="guest_search">Live Blood Availability</span></span>
+      <a class="btn btn-sm btn-outline" href="/pages/guest-search.html" data-i18n="next">See All & SOS →</a>
+    </div>
+    <div class="bags-grid" id="home-bags-grid"></div>
+
+    <!-- Distinct Public Role Entry Cards (NO Admin signup here) -->
+    <h2 class="section-title" id="roles">🤝 <span data-i18n="role_choose">Join BloodBridge</span></h2>
+    <div class="grid-3">
+      <a class="role-card donor" href="/pages/sign-up-donor.html">
+        <div class="role-icon" aria-hidden="true">❤️</div>
+        <h3 data-i18n="role_donor">Donor</h3>
+        <p data-i18n="role_donor_desc">Donate blood, get alerts & QR donor card</p>
+      </a>
+      <a class="role-card recipient" href="/pages/sign-up-recipient.html">
+        <div class="role-icon" aria-hidden="true">🤲</div>
+        <h3 data-i18n="role_recipient">Recipient</h3>
+        <p data-i18n="role_recipient_desc">Request blood & track live bridge status</p>
+      </a>
+      <a class="role-card hospital" href="/pages/sign-up-hospital.html">
+        <div class="role-icon" aria-hidden="true">🏥</div>
+        <h3 data-i18n="role_hospital">Hospital</h3>
+        <p data-i18n="role_hospital_desc">Bulk & urgent hospital blood requests</p>
+      </a>
+    </div>
+    <p style="text-align:center;color:var(--text-muted);font-size:0.86rem;margin-top:14px;">
+      🔒 <span data-i18n="admin_note">Admin accounts cannot be created from public pages.</span>
+      <a href="/pages/sign-in.html" style="font-weight:700;color:var(--royal);" data-i18n="sign_in">Staff Sign In →</a>
+    </p>
+
+    <div class="disclaimer-bar" data-i18n="medical_disclaimer">
+      Availability and compatibility shown here are informational only. Final blood matching and release are always confirmed by blood bank staff.
+    </div>
+  </main>
+
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" defer></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/voice.js"></script>
+  <script src="/js/a11y.js"></script>
+  <script src="/js/realtime.js"></script>
+  <script src="/js/chatbot.js"></script>
+  <script src="/js/blood-bag.js"></script>
+  <script>
+    (async function () {
+      await BB.i18n.init();
+      await BB.a11y.mountGlobalChrome();
+      const cfg = await BB.api.getConfig();
+      document.getElementById("hero-call-btn").href = `tel:${cfg.blood_bank_phone}`;
+
+      const picker = document.getElementById("lang-picker");
+      function renderLangs() {
+        const cur = BB.i18n.getLanguage();
+        picker.innerHTML = BB.i18n.SUPPORTED.map((l) => `
+          <div class="lang-btn ${cur === l.code ? "active" : ""}" data-lang="${l.code}" role="button" tabindex="0" aria-pressed="${cur === l.code}">
+            <span class="native">${l.native}</span>
+            <span class="eng">${l.eng} · 🔊</span>
+          </div>`).join("");
+        picker.querySelectorAll(".lang-btn").forEach((btn) => {
+          const choose = async () => {
+            const code = btn.getAttribute("data-lang");
+            await BB.i18n.setLanguage(code, true);
+            renderLangs();
+            BB.voice.speak(BB.i18n.t("landing_read"));
+          };
+          btn.addEventListener("click", choose);
+          btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); } });
+        });
+      }
+      renderLangs();
+
+      async function loadStock(summary) {
+        const data = summary || await BB.api.get("/api/inventory/summary").catch(() => null);
+        if (data) BB.bloodBag.renderGrid(document.getElementById("home-bags-grid"), data);
+      }
+      loadStock();
+      BB.realtime.connect();
+      BB.realtime.on("inventory_updated", (env) => loadStock(env.data));
+    })();
+  </script>
+</body>
+</html>

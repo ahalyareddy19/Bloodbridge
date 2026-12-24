@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="BloodBridge logo">
+  <rect width="192" height="192" rx="40" fill="#A61C3C"/>
+  <path d="M24 126 Q96 42 168 126" fill="none" stroke="#FFF9F4" stroke-width="14" stroke-linecap="round"/>
+  <line x1="24" y1="126" x2="168" y2="126" stroke="#F8D2DB" stroke-width="6" stroke-linecap="round"/>
+  <path d="M96 46 C96 46 74 74 74 92 A22 22 0 0 0 118 92 C118 74 96 46 96 46 Z" fill="#FFF9F4"/>
+  <path d="M90 92 L102 92 M96 86 L96 98" stroke="#A61C3C" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="38" cy="126" r="10" fill="#1F7A72" stroke="#FFF9F4" stroke-width="4"/>
+  <circle cx="154" cy="126" r="10" fill="#24519A" stroke="#FFF9F4" stroke-width="4"/>
+</svg>

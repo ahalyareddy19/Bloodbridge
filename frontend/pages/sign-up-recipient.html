@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recipient Sign-Up — BloodBridge</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/a11y.css">
+</head>
+<body style="--role-accent:var(--teal);">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/index.html"><img src="/assets/icons/icon.svg" alt=""><span>BloodBridge</span></a>
+      <a class="btn btn-sm btn-outline" href="/pages/sign-in.html" data-i18n="sign_in">Sign In</a>
+    </div>
+  </header>
+
+  <main class="container" style="max-width:560px;margin-top:20px;">
+    <div class="card" style="border-color:var(--teal);">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <div style="width:52px;height:52px;border-radius:14px;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:1.7rem;">🤲</div>
+        <div>
+          <h1 style="margin:0;font-size:1.4rem;color:var(--teal);" data-i18n="role_recipient">Recipient Sign-Up</h1>
+          <div style="font-size:0.86rem;color:var(--text-muted);" data-i18n="role_recipient_desc">Request blood & track live bridge status</div>
+        </div>
+      </div>
+      <div class="wizard-progress" id="wizard-progress"></div>
+      <div id="signup-alert"></div>
+
+      <form id="signup-form">
+        <div class="wizard-step active">
+          <label class="field-label" for="name" data-i18n="name_prompt">What is your full name?</label>
+          <input type="text" id="name" required placeholder="e.g. Meera Reddy">
+          <div class="wizard-nav"><span></span><button type="button" class="btn btn-teal" data-next data-i18n="next">Next →</button></div>
+        </div>
+        <div class="wizard-step">
+          <label class="field-label" for="phone" data-i18n="phone_prompt">Enter your mobile number</label>
+          <input type="tel" id="phone" required placeholder="9876543210">
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-outline" data-back data-i18n="back">← Back</button>
+            <button type="button" class="btn btn-teal" data-next data-i18n="next">Next →</button>
+          </div>
+        </div>
+        <div class="wizard-step">
+          <div class="field">
+            <label class="field-label" for="email" data-i18n="email_prompt">Email address</label>
+            <input type="email" id="email" placeholder="you@example.com">
+          </div>
+          <div class="field">
+            <label class="field-label" for="password" data-i18n="password_prompt">Create a password (8+ letters & numbers)</label>
+            <input type="password" id="password" required minlength="8">
+          </div>
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-outline" data-back data-i18n="back">← Back</button>
+            <button type="button" class="btn btn-teal" data-next data-i18n="next">Next →</button>
+          </div>
+        </div>
+        <div class="wizard-step">
+          <div class="field">
+            <label class="field-label" for="city" data-i18n="city_prompt">Which city are you in?</label>
+            <input type="text" id="city" placeholder="Hyderabad">
+          </div>
+          <label class="consent-box">
+            <input type="checkbox" id="consent_location">
+            <span data-i18n="consent_location">I agree to share my location to match nearby donors.</span>
+          </label>
+          <label class="consent-box">
+            <input type="checkbox" id="sms_consent" checked>
+            <span data-i18n="consent_sms">Receive status updates by SMS.</span>
+          </label>
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-outline" data-back data-i18n="back">← Back</button>
+            <button type="submit" class="btn btn-teal" data-i18n="submit">Create Recipient Account</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/voice.js"></script>
+  <script src="/js/a11y.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/chatbot.js"></script>
+  <script src="/js/pages/signup.js"></script>
+  <script>initSignupWizard("recipient");</script>
+</body>
+</html>

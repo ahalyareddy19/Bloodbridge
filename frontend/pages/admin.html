@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Admin Dashboard — BloodBridge</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/a11y.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/index.html"><img src="/assets/icons/icon.svg" alt=""><span>BloodBridge · 🛡️ Staff Admin</span></a>
+      <div class="topbar-actions">
+        <span class="live-pill offline" data-live-pill><span class="dot"></span><span data-live-text>Live</span></span>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-logout" data-i18n="sign_out">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="margin-top:16px;">
+    <div id="admin-alert"></div>
+
+    <!-- KPI Strip -->
+    <div class="grid-4" id="kpi-strip">
+      <div class="kpi-card"><div class="val" id="k-units">-</div><div class="lbl">Available Units</div></div>
+      <div class="kpi-card"><div class="val" id="k-exp" style="color:var(--warn);">-</div><div class="lbl">Expiring (≤5d)</div></div>
+      <div class="kpi-card"><div class="val" id="k-req" style="color:var(--teal);">-</div><div class="lbl">Active Requests</div></div>
+      <div class="kpi-card"><div class="val" id="k-donors" style="color:var(--royal);">-</div><div class="lbl">Registered Donors</div></div>
+    </div>
+
+    <!-- Filling Blood Bags -->
+    <h2 class="section-title">🩸 Live Stock & Low-Stock Alerts</h2>
+    <div class="bags-grid" id="admin-bags-grid"></div>
+
+    <!-- Charts (Chart.js) -->
+    <div class="grid-2" style="margin-top:18px;">
+      <section class="card">
+        <h3 style="margin:0 0 10px;">Stock vs Low-Stock Threshold</h3>
+        <canvas id="stockChart" height="190"></canvas>
+      </section>
+      <section class="card">
+        <h3 style="margin:0 0 10px;">Requests by Bridge Stage</h3>
+        <canvas id="statusChart" height="190"></canvas>
+      </section>
+    </div>
+
+    <!-- Staff Final Confirmation Queue -->
+    <h2 class="section-title">✅ Requests — Staff Final Cross-Match Confirmation</h2>
+    <div id="admin-requests-list"></div>
+
+    <!-- Add Blood Unit & Settings -->
+    <div class="grid-2" style="margin-top:18px;">
+      <section class="card">
+        <h3 style="margin:0 0 10px;">➕ Add Blood Unit</h3>
+        <form id="add-unit-form">
+          <div class="grid-2" style="gap:10px;">
+            <div class="field"><label class="field-label">Blood Group</label><select id="u-bg"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></div>
+            <div class="field"><label class="field-label">Component</label><select id="u-comp"><option value="whole_blood">Whole Blood</option><option value="prbc">PRBC</option><option value="platelets">Platelets</option><option value="plasma">Plasma</option><option value="cryo">Cryo</option></select></div>
+            <div class="field"><label class="field-label">Expiry Date</label><input type="date" id="u-exp"></div>
+            <div class="field"><label class="field-label">Volume (ml)</label><input type="number" id="u-vol" value="350"></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Add Unit to Inventory</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h3 style="margin:0 0 10px;">⚙️ Eligibility Gap & Blood Bank Settings</h3>
+        <form id="settings-form">
+          <div class="field">
+            <label class="field-label" for="s-gap">Donation Eligibility Gap (days)</label>
+            <input type="number" id="s-gap" min="30" max="365">
+          </div>
+          <div class="field">
+            <label class="field-label" for="s-rad">Donor Search Radius (km)</label>
+            <input type="number" id="s-rad" min="5" max="200">
+          </div>
+          <div class="field">
+            <label class="field-label" for="s-phone">Blood Bank Helpline Phone</label>
+            <input type="text" id="s-phone">
+          </div>
+          <button type="submit" class="btn btn-slate" style="width:100%;">Save Settings</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Expiring Units & Audit Logs -->
+    <section class="card" style="margin-top:18px;">
+      <h3 style="margin:0 0 10px;">📋 Inventory Units (Sorted by Nearest Expiry)</h3>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Bag</th><th>Group</th><th>Component</th><th>Expiry</th><th>Status</th><th>Action</th></tr></thead><tbody id="units-tbody"></tbody></table></div>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+      <h3 style="margin:0 0 10px;">🧾 Recent Security Audit Logs</h3>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Time</th><th>Action</th><th>Actor</th><th>Role</th><th>Target</th></tr></thead><tbody id="audit-tbody"></tbody></table></div>
+    </section>
+
+    <section class="card" id="demo-outbox-card" style="display:none;margin-top:18px;background:var(--warn-soft);border-color:#f59e0b;">
+      <h3 style="margin:0 0 8px;">📨 Demo SMS / OTP Outbox (Zero-Cost Local Mode)</h3>
+      <div id="demo-outbox-list" style="font-size:0.86rem;"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" defer></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/voice.js"></script>
+  <script src="/js/a11y.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/realtime.js"></script>
+  <script src="/js/chatbot.js"></script>
+  <script src="/js/blood-bag.js"></script>
+  <script src="/js/bridge-tracker.js"></script>
+  <script>
+    (async function () {
+      await BB.i18n.init();
+      await BB.a11y.mountGlobalChrome();
+      const user = await BB.auth.requireRole(["admin"]);
+      if (!user) return;
+      document.getElementById("btn-logout").addEventListener("click", BB.auth.signOut);
+
+      const alertBox = document.getElementById("admin-alert");
+      const show = (m, t = "error") => alertBox.innerHTML = `<div class="toast-msg toast-${t}">${m}</div>`;
+      let stockChart = null, statusChart = null;
+
+      async function loadDashboard() {
+        const d = await BB.api.get("/api/inventory/admin/dashboard");
+        document.getElementById("k-units").textContent = d.inventory.totals.available_units;
+        document.getElementById("k-exp").textContent = d.inventory.totals.near_expiry_units;
+        document.getElementById("k-req").textContent = d.kpis.active_requests;
+        document.getElementById("k-donors").textContent = d.kpis.total_donors;
+        BB.bloodBag.renderGrid(document.getElementById("admin-bags-grid"), d.inventory);
+
+        document.getElementById("s-gap").value = d.settings.eligibility_gap_days;
+        document.getElementById("s-rad").value = d.settings.search_radius_km;
+        document.getElementById("s-phone").value = d.settings.blood_bank_phone;
+
+        document.getElementById("audit-tbody").innerHTML = d.audit_logs.map((a) => `
+          <tr><td>${(a.timestamp || "").slice(11, 19)}</td><td><strong>${a.action}</strong></td><td>${a.actor_id}</td><td>${a.actor_role}</td><td>${a.target_id}</td></tr>`).join("");
+
+        if (window.Chart) {
+          const sData = d.charts.stock_by_group;
+          if (stockChart) stockChart.destroy();
+          stockChart = new Chart(document.getElementById("stockChart"), {
+            type: "bar",
+            data: {
+              labels: sData.labels,
+              datasets: [
+                { label: "Available", data: sData.available, backgroundColor: "#a61c3c" },
+                { label: "Min Threshold", data: sData.thresholds, backgroundColor: "#f59e0b" }
+              ]
+            },
+            options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+          });
+
+          const rs = d.charts.requests_by_status;
+          if (statusChart) statusChart.destroy();
+          statusChart = new Chart(document.getElementById("statusChart"), {
+            type: "doughnut",
+            data: {
+              labels: ["Requested", "Donor Found", "Accepted", "Completed", "Rejected"],
+              datasets: [{
+                data: [rs.requested || 0, rs.donor_found || 0, rs.accepted || 0, rs.completed || 0, rs.rejected || 0],
+                backgroundColor: ["#94a3b8", "#f59e0b", "#1f7a72", "#15803d", "#c81e1e"]
+              }]
+            },
+            options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+          });
+        }
+      }
+
+      async function loadRequests() {
+        const res = await BB.api.get("/api/requests");
+        const box = document.getElementById("admin-requests-list");
+        box.innerHTML = res.requests.map((r) => `
+          <div>
+            ${BB.bridge.render(r)}
+            ${r.status !== "completed" && r.status !== "rejected" ? `
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 18px 4px;">
+                <button type="button" class="btn btn-sm btn-teal" data-confirm="${r.request_id}|confirm">✓ Confirm Cross-Match</button>
+                <button type="button" class="btn btn-sm btn-primary" data-confirm="${r.request_id}|complete">★ Complete & Release</button>
+                <button type="button" class="btn btn-sm btn-outline" data-confirm="${r.request_id}|reject">✕ Reject</button>
+              </div>` : ""}
+          </div>`).join("");
+
+        box.querySelectorAll("[data-confirm]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const [id, action] = btn.dataset.confirm.split("|");
+            try {
+              await BB.api.post(`/api/requests/${id}/confirm`, { action });
+              show(`Request ${id} updated (${action}).`, "success");
+              loadRequests();
+              loadDashboard();
+            } catch (e) { show(e.message); }
+          });
+        });
+      }
+
+      async function loadUnits() {
+        const res = await BB.api.get("/api/inventory/units");
+        document.getElementById("units-tbody").innerHTML = res.units.slice(0, 30).map((u) => `
+          <tr>
+            <td><strong>${u.unit_id}</strong></td>
+            <td>${u.blood_group}</td>
+            <td>${u.component}</td>
+            <td>${u.expiry_date} ${u.is_expired ? '<span class="badge badge-sos">EXPIRED</span>' : u.is_near_expiry ? '<span class="badge badge-warn">SOON</span>' : ""}</td>
+            <td><span class="badge badge-info">${u.status}</span></td>
+            <td><button type="button" class="btn btn-sm btn-outline" data-discard="${u.unit_id}">Discard</button></td>
+          </tr>`).join("");
+        document.querySelectorAll("[data-discard]").forEach((b) => {
+          b.addEventListener("click", async () => {
+            await BB.api.patch(`/api/inventory/units/${b.dataset.discard}`, { status: "discarded" });
+            loadUnits(); loadDashboard();
+          });
+        });
+      }
+
+      async function loadDemoOutbox() {
+        const cfg = await BB.api.getConfig();
+        if (!cfg.demo_mode) return;
+        const r = await BB.api.get("/api/auth/demo-outbox").catch(() => null);
+        if (!r) return;
+        document.getElementById("demo-outbox-card").style.display = "block";
+        document.getElementById("demo-outbox-list").innerHTML =
+          r.messages.map((m) => `<div style="padding:6px 0;border-bottom:1px solid #f59e0b;"><strong>${m.to}</strong> (${m.purpose}): ${m.message}</div>`).join("") || "No simulated SMS sent yet.";
+      }
+
+      document.getElementById("add-unit-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await BB.api.post("/api/inventory/units", {
+            blood_group: document.getElementById("u-bg").value,
+            component: document.getElementById("u-comp").value,
+            expiry_date: document.getElementById("u-exp").value || undefined,
+            volume_ml: Number(document.getElementById("u-vol").value || 350)
+          });
+          show("Blood unit added!", "success");
+          loadDashboard(); loadUnits();
+        } catch (err) { show(err.message); }
+      });
+
+      document.getElementById("settings-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await BB.api.patch("/api/inventory/admin/settings", {
+            eligibility_gap_days: Number(document.getElementById("s-gap").value),
+            search_radius_km: Number(document.getElementById("s-rad").value),
+            blood_bank_phone: document.getElementById("s-phone").value.trim()
+          });
+          show("Settings saved!", "success");
+        } catch (err) { show(err.message); }
+      });
+
+      await Promise.all([loadDashboard(), loadRequests(), loadUnits(), loadDemoOutbox()]);
+      BB.realtime.connect();
+      BB.realtime.on("inventory_updated", loadDashboard);
+      BB.realtime.on("request_created", () => { loadRequests(); loadDashboard(); loadDemoOutbox(); });
+      BB.realtime.on("request_updated", () => { loadRequests(); loadDashboard(); });
+    })();
+  </script>
+</body>
+</html>

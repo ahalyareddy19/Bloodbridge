@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-label="How BloodBridge connects a donor to a patient in four steps">
+  <rect width="640" height="160" rx="20" fill="#FFF9F4" stroke="#E7D8CE" stroke-width="3"/>
+  <path d="M80 100 Q320 10 560 100" fill="none" stroke="#A61C3C" stroke-width="6" stroke-dasharray="10 8" stroke-linecap="round"/>
+  <circle cx="90" cy="96" r="32" fill="#FCEBF0" stroke="#A61C3C" stroke-width="4"/>
+  <text x="90" y="106" text-anchor="middle" font-size="28">🆘</text>
+  <text x="90" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#16243B">1. Requested</text>
+
+  <circle cx="243" cy="56" r="32" fill="#FEF3C7" stroke="#D97706" stroke-width="4"/>
+  <text x="243" y="66" text-anchor="middle" font-size="28">🔍</text>
+  <text x="243" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#16243B">2. Donor Found</text>
+
+  <circle cx="397" cy="56" r="32" fill="#E6F5F3" stroke="#1F7A72" stroke-width="4"/>
+  <text x="397" y="66" text-anchor="middle" font-size="28">🤝</text>
+  <text x="397" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#16243B">3. Accepted</text>
+
+  <circle cx="550" cy="96" r="32" fill="#DCFCE7" stroke="#15803D" stroke-width="4"/>
+  <text x="550" y="106" text-anchor="middle" font-size="28">✅</text>
+  <text x="550" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#16243B">4. Completed</text>
+</svg>

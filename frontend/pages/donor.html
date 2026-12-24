@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donor Portal — BloodBridge</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/a11y.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/index.html"><img src="/assets/icons/icon.svg" alt=""><span>BloodBridge · ❤️ Donor</span></a>
+      <div class="topbar-actions">
+        <span class="live-pill offline" data-live-pill><span class="dot"></span><span data-live-text>Live</span></span>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-logout" data-i18n="sign_out">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="margin-top:16px;">
+    <div id="donor-alert"></div>
+
+    <!-- Digital QR Donor Card -->
+    <section id="donor-card-box" class="qr-card" aria-label="Digital Donor Card">
+      <div>
+        <div style="font-size:0.82rem;opacity:0.9;font-weight:700;" data-i18n="donor_card_title">Digital Donor Card</div>
+        <h1 id="card-name" style="margin:4px 0;font-size:1.7rem;">Loading...</h1>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;">
+          <span id="card-bg" style="background:#fff;color:#a61c3c;font-weight:900;font-size:1.3rem;padding:4px 14px;border-radius:12px;">--</span>
+          <span id="card-elig" class="badge badge-ok">Checking eligibility...</span>
+        </div>
+        <div id="card-meta" style="font-size:0.88rem;opacity:0.92;"></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="badge" style="background:rgba(255,255,255,0.2);color:#fff;cursor:pointer;padding:6px 12px;">
+            <input type="checkbox" id="toggle-avail" style="margin-right:6px;"> Available for emergencies
+          </label>
+        </div>
+      </div>
+      <div class="qr-frame" id="card-qr-frame">QR</div>
+    </section>
+
+    <!-- Emergency Alerts -->
+    <h2 class="section-title">🚨 <span data-i18n="incoming_alerts">Emergency Alerts</span></h2>
+    <p style="margin:-6px 0 10px;font-size:0.88rem;color:var(--text-muted);">🔒 <span data-i18n="phone_hidden">Your phone number stays hidden until you click Accept.</span></p>
+    <div id="donor-alerts-list"></div>
+
+    <!-- Donation Scheduling -->
+    <section class="card" style="margin-top:20px;">
+      <h2 style="margin:0 0 8px;">📅 <span data-i18n="schedule_donation">Schedule Donation</span></h2>
+      <p id="elig-info" style="font-size:0.9rem;color:var(--text-muted);margin:0 0 12px;"></p>
+      <form id="schedule-form" class="grid-3">
+        <div class="field">
+          <label class="field-label" for="sched-date">Preferred Date</label>
+          <input type="date" id="sched-date" required>
+        </div>
+        <div class="field">
+          <label class="field-label" for="sched-slot">Time Slot</label>
+          <select id="sched-slot">
+            <option>09:30 AM - 10:00 AM</option>
+            <option>10:30 AM - 11:00 AM</option>
+            <option>12:00 PM - 12:30 PM</option>
+            <option>03:00 PM - 03:30 PM</option>
+          </select>
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end;">
+          <button type="submit" class="btn btn-primary" style="width:100%;">Book Donation Slot</button>
+        </div>
+      </form>
+      <div id="donations-list" style="margin-top:12px;"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" defer></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/voice.js"></script>
+  <script src="/js/a11y.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/realtime.js"></script>
+  <script src="/js/chatbot.js"></script>
+  <script>
+    (async function () {
+      await BB.i18n.init();
+      await BB.a11y.mountGlobalChrome();
+      const user = await BB.auth.requireRole(["donor"]);
+      if (!user) return;
+      document.getElementById("btn-logout").addEventListener("click", BB.auth.signOut);
+
+      const alertBox = document.getElementById("donor-alert");
+      const show = (m, t = "error") => alertBox.innerHTML = `<div class="toast-msg toast-${t}">${m}</div>`;
+
+      async function loadProfileAndCard() {
+        const [profRes, cardRes] = await Promise.all([
+          BB.api.get("/api/donors/profile"),
+          BB.api.get("/api/donors/card").catch(() => null)
+        ]);
+        const p = profRes.profile;
+        document.getElementById("elig-info").textContent =
+          `Admin-configured eligibility gap: ${profRes.eligibility_gap_days} days between donations. ` +
+          (p && p.next_eligible_date ? `Next eligible date: ${p.next_eligible_date}.` : "Eligible to donate now.");
+        if (p) document.getElementById("toggle-avail").checked = !!p.available;
+
+        if (cardRes && cardRes.card) {
+          const c = cardRes.card;
+          document.getElementById("card-name").textContent = c.name;
+          document.getElementById("card-bg").textContent = c.blood_group;
+          document.getElementById("card-elig").textContent = c.eligible ? "✓ Eligible to Donate" : `Next: ${c.next_eligible_date}`;
+          document.getElementById("card-elig").className = `badge ${c.eligible ? "badge-ok" : "badge-warn"}`;
+          document.getElementById("card-meta").textContent = `Card ID: ${c.card_token} · Donations: ${c.donation_count} · ${c.city || ""}`;
+          document.getElementById("card-qr-frame").innerHTML = c.qr_svg;
+        }
+      }
+
+      async function loadAlerts() {
+        const res = await BB.api.get("/api/donors/alerts");
+        const box = document.getElementById("donor-alerts-list");
+        if (!res.alerts.length) {
+          box.innerHTML = `<div class="card" style="color:var(--text-muted);">No emergency blood alerts right now. You will be notified immediately when a compatible request arrives.</div>`;
+          return;
+        }
+        box.innerHTML = res.alerts.map((a) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <span class="badge badge-sos">${a.blood_group_needed}</span>
+                <strong>${a.hospital_name || "Blood Bank"}</strong>
+                <span style="font-size:0.86rem;color:var(--text-muted);">· ${a.component} · ${a.distance_km != null ? a.distance_km + " km" : a.city}</span>
+              </div>
+              <span class="badge ${a.match_status === "accepted" || a.match_status === "staff_confirmed" ? "badge-ok" : a.match_status === "declined" ? "badge-warn" : "badge-info"}">${a.match_status}</span>
+            </div>
+            ${a.match_status === "notified" ? `
+              <div style="display:flex;gap:10px;margin-top:12px;">
+                <button type="button" class="btn btn-teal" data-respond="${a.request_id}|accept">✓ Accept & Share Phone</button>
+                <button type="button" class="btn btn-outline" data-respond="${a.request_id}|decline">✕ Decline</button>
+              </div>` : ""}
+          </div>`).join("");
+
+        box.querySelectorAll("[data-respond]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const [reqId, decision] = btn.dataset.respond.split("|");
+            try {
+              await BB.api.post(`/api/donors/alerts/${reqId}/respond`, { decision });
+              show(decision === "accept" ? "Thank you! You accepted. The requester can now contact you while staff confirms cross-match." : "Alert declined.", "success");
+              loadAlerts();
+            } catch (e) { show(e.message); }
+          });
+        });
+      }
+
+      async function loadDonations() {
+        const res = await BB.api.get("/api/donors/donations");
+        const box = document.getElementById("donations-list");
+        box.innerHTML = res.donations.map((d) => `
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.9rem;">
+            <span><strong>${d.scheduled_date}</strong> · ${d.slot_label} · ${d.center_name}</span>
+            <span class="badge ${d.status === "completed" ? "badge-ok" : "badge-info"}">${d.status}</span>
+          </div>`).join("") || `<p style="color:var(--text-muted);font-size:0.88rem;">No scheduled donations yet.</p>`;
+      }
+
+      document.getElementById("toggle-avail").addEventListener("change", async (e) => {
+        try {
+          await BB.api.patch("/api/donors/profile", { available: e.target.checked });
+          show("Availability updated.", "success");
+        } catch (err) { show(err.message); }
+      });
+
+      document.getElementById("schedule-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await BB.api.post("/api/donors/donations", {
+            scheduled_date: document.getElementById("sched-date").value,
+            slot_label: document.getElementById("sched-slot").value
+          });
+          show("Donation appointment scheduled!", "success");
+          loadDonations();
+        } catch (err) { show(err.message); }
+      });
+
+      await Promise.all([loadProfileAndCard(), loadAlerts(), loadDonations()]);
+      BB.realtime.connect();
+      BB.realtime.on("request_created", loadAlerts);
+      BB.realtime.on("request_updated", loadAlerts);
+    })();
+  </script>
+</body>
+</html>

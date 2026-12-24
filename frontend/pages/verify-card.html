@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Donor Card — BloodBridge</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/a11y.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/index.html"><img src="/assets/icons/icon.svg" alt=""><span>BloodBridge</span></a>
+      <a class="btn btn-sm btn-outline" href="/index.html" data-i18n="home">Home</a>
+    </div>
+  </header>
+  <main class="container" style="max-width:520px;margin-top:24px;">
+    <div class="card" id="verify-box">Loading donor card...</div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/voice.js"></script>
+  <script src="/js/a11y.js"></script>
+  <script src="/js/chatbot.js"></script>
+  <script>
+    (async function () {
+      await BB.i18n.init();
+      await BB.a11y.mountGlobalChrome();
+      const tok = new URLSearchParams(window.location.search).get("token") || "";
+      const box = document.getElementById("verify-box");
+      try {
+        const res = await BB.api.get(`/api/donors/verify/${encodeURIComponent(tok)}`);
+        box.innerHTML = `
+          <div style="text-align:center;">
+            <span class="badge badge-ok" style="font-size:0.9rem;">✓ VERIFIED BLOODBRIDGE DONOR</span>
+            <h1 style="margin:12px 0 4px;">${res.name}</h1>
+            <div style="font-size:2rem;font-weight:900;color:var(--crimson);">${res.blood_group}</div>
+            <p style="color:var(--text-muted);">${res.city || ""} · ${res.donation_count} donation(s)</p>
+            <p><span class="badge ${res.eligible ? "badge-ok" : "badge-warn"}">${res.eligible ? "Eligible" : "Next eligible: " + res.next_eligible_date}</span></p>
+            <p style="font-size:0.84rem;color:var(--text-muted);">🔒 ${res.note}</p>
+          </div>`;
+      } catch (e) {
+        box.innerHTML = `<div class="toast-msg toast-error">Donor card could not be verified.</div>`;
+      }
+    })();
+  </script>
+</body>
+</html>
