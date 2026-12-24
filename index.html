@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>BloodBridge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{display:flex;height:100vh}
+.left{width:50%;background:url('https://images.unsplash.com/photo-1615461066841-6116e61058f4?w=1000') center/cover;position:relative;color:white;display:flex;align-items:flex-end;padding:40px}
+.left::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,0.4)}
+.left div{position:relative;z-index:1}
+.left h1{font-size:42px}
+.left p{margin-top:10px;font-size:18px}
+.right{width:50%;display:flex;flex-direction:column;justify-content:center;padding:50px}
+.right h2{font-size:32px;margin-bottom:5px}
+.right p{color:#666;margin-bottom:25px}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
+button{width:100%;padding:13px;background:#e63946;color:white;border:none;border-radius:10px;font-size:17px;margin-top:15px}
+.small{text-align:center;margin-top:15px;color:#666}
+a{color:#e63946;text-decoration:none}
+@media(max-width:700px){body{flex-direction:column}.left,.right{width:100%}.left{height:300px}}
+</style>
+</head>
+<body>
+<div class="left"><div><h1>Donate Blood,<br>Save Life.</h1><p>Your one drop can save someone's life.</p></div></div>
+<div class="right"><h2>Welcome to BloodBridge</h2><p>Login to find donors near you</p><input type="email" placeholder="Email"><input type="password" placeholder="Password"><button>Login</button><p class="small">Don't have an account? <a href="#">Sign Up</a></p></div>
+</body>
+</html>
